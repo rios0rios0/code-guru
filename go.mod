@@ -3,7 +3,7 @@ module github.com/rios0rios0/codeguru
 go 1.27.4
 
 require (
-	github.com/golang-jwt/jwt/v5 v5.3.1
+	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/rios0rios0/cliforge v0.5.4
 	github.com/rios0rios0/gitforge/v4 v4.9.1
 	github.com/rios0rios0/langforge v1.1.13
