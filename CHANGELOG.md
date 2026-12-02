@@ -22,6 +22,13 @@ Exceptions are acceptable depending on the circumstances (critical bug fixes tha
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-02
+
+### Changed
+
+- changed the Go module `github.com/golang-jwt/jwt/v5` from `v5.3.1` to `v5.4.0`
+- changed the Go module `github.com/rios0rios0/gitforge/v4` from `v4.9.0` to `v4.9.1`
+
 ## [2.0.0] - 2026-11-25
 
 ### Changed
