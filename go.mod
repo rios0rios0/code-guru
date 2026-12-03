@@ -5,8 +5,8 @@ go 1.27.4
 require (
 	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/rios0rios0/cliforge v0.5.4
-	github.com/rios0rios0/gitforge/v4 v4.9.1
-	github.com/rios0rios0/langforge v1.1.13
+	github.com/rios0rios0/gitforge/v4 v4.9.2
+	github.com/rios0rios0/langforge v1.1.14
 	github.com/rios0rios0/testkit v0.3.9
 	github.com/sashabaranov/go-openai v1.44.0
 	github.com/sirupsen/logrus v1.10.2
