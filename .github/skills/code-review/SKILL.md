@@ -81,12 +81,13 @@ internal/domain/
   entities/                    FileDiff, ReviewComment, ReviewResult, ReviewRequest,
                                ReviewThread, ThreadResolution, Rule, Settings, AuthToken
   repositories/                AIReviewerRepository, RulesRepository, TrivialDetector,
-                               PullRequestMetadataRepository, TokenRepository, SelfUpdaterRepository
+                               PullRequestMetadataRepository, WorkspaceRepository,
+                               FallbackTokenRepository, TokenRepository, SelfUpdaterRepository
   commands/                    ReviewCommand (+ review_batches.go), ReviewAllCommand,
                                DiscoverCommand, AuthCommand, SelfUpdateCommand, VersionCommand
 internal/infrastructure/repositories/
-  anthropic/ claude/ openai/   AI backends behind one interface
-  rules/ trivial/ prmetadata/ auth/ selfupdate/
+  anthropic/ claude/ openai/   AI backends behind one interface (claude/ also holds the agentic reviewer)
+  rules/ trivial/ prmetadata/ workspace/ credentials/ auth/ selfupdate/
 test/domain/doubles/           stubs for domain contracts
 test/infrastructure/doubles/   stubs for infrastructure-only types
 ```
@@ -155,9 +156,10 @@ See [Go Conventions](https://github.com/rios0rios0/guide/wiki/GoLang-Conventions
   Repository methods read `FindByX`, `FindAllByX`, `HasX`, `Save`, `SaveAll`, `DeleteByX`.
 - **Accept interfaces, return structs**, and keep interfaces small — a consumer that needs
   one method should not depend on a ten-method interface.
-- Logging uses Logrus imported as `logger`, with structured fields
-  (`logger.WithFields(...)`/`WithError(...)`). `fmt.Println`, `println`, and the standard
-  `log` package are not application logging.
+- Logging uses Logrus imported as `logger` with leveled calls (`logger.Infof`, `Warnf`,
+  `Debugf`, `Errorf`), as `.github/copilot-instructions.md` states; webhook delivery data
+  reaches logs only through `%q` or the `log_line.go` helpers (see `AGENTS.md`). `fmt.Println`,
+  `println`, and the standard `log` package are not application logging.
 - Errors are wrapped with context: `fmt.Errorf("…: %w", err)`. Never discard an error with
   `_` without a comment explaining why it cannot matter.
 - No `any` in exported signatures — use a constraint or a real interface. Every `//nolint`
@@ -191,9 +193,10 @@ See [Tests](https://github.com/rios0rios0/guide/wiki/Tests).
 - **BDD blocks are mandatory.** Every test body carries `// given` / `// when` / `// then`
   (`# given` / `# when` / `# then` in Python) delimiting preconditions, the action, and the
   assertions. A test without them is a finding.
-- **Descriptions follow the layer.** Controllers: `"should respond <HTTP_STATUS> when …"`.
-  Commands (which return values here, with no listener pattern), services and repositories:
-  `"should … when …"`, with at least one success and one failure case per public method.
+- **Descriptions follow the layer.** Webhook HTTP handlers (`controllers/webhooks/`):
+  `"should respond <HTTP_STATUS> when …"`. Cobra controllers, commands (which return values
+  here, with no listener pattern), services and repositories: `"should … when …"`, with at
+  least one success and one failure case per public method.
 - **Mock libraries are banned** — the category, not just the names: `testify/mock`,
   `golang/mock`, `mockery`, `go-sqlmock`, `httpmock`, `gock`, Mockito, EasyMock, PowerMock,
   `unittest.mock`, `pytest-mock`, `responses`, `requests-mock`, `jest.mock()` module mocking,
