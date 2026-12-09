@@ -22,6 +22,16 @@ Exceptions are acceptable depending on the circumstances (critical bug fixes tha
 
 ## [Unreleased]
 
+## [2.0.2] - 2026-12-09
+
+### Changed
+
+- changed the Go module `golang.org/x/crypto` from `v0.59.0` to `v0.60.0`
+- changed the Go modules `github.com/go-git/go-git/v5` from `v5.19.3` to `v5.19.4` and `github.com/pjbgf/sha1cd` from `v0.7.0` to `v0.8.0`
+- changed the Go modules `github.com/rios0rios0/gitforge/v4` from `v4.9.1` to `v4.9.2` and `github.com/rios0rios0/langforge` from `v1.1.13` to `v1.1.14`
+- refreshed the `code-review` skill to match the leveled `logger` calls the code uses, scope the `should respond` test descriptions to the webhook handlers, and list the `workspace` and `credentials` packages in its layout
+- updated the shared ignore rules of `rios0rios0/pipelines` in `.gitignore`
+
 ## [2.0.1] - 2026-12-02
 
 ### Changed

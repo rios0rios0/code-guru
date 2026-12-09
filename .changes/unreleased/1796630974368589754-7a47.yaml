@@ -1,3 +1,0 @@
-kind: 'Changed'
-body: 'refreshed the `code-review` skill to match the leveled `logger` calls the code uses, scope the `should respond` test descriptions to the webhook handlers, and list the `workspace` and `credentials` packages in its layout'
-time: '2026-12-07T08:09:34.368515684Z'
