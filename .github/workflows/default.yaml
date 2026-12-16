@@ -16,6 +16,8 @@ permissions:
   security-events: 'write' # security-sast_codeql
   contents: 'write' # delivery-release
   packages: 'write' # delivery-docker (deliver_docker: true) — push to ghcr.io/rios0rios0/code-guru
+  id-token: 'write' # delivery-binary (build provenance attestation of the release archives)
+  attestations: 'write' # delivery-binary (build provenance attestation of the release archives)
 
 jobs:
   default:
