@@ -22,7 +22,8 @@ func NewCliforgeSelfUpdaterRepository(owner, repo, binaryName, currentVersion st
 
 // Update checks for a newer version and applies the update.
 func (r *CliforgeSelfUpdaterRepository) Update(dryRun, force bool) error {
-	cmd := cliforgeSelfupdate.NewCommand(r.owner, r.repo, r.binaryName, r.currentVersion)
+	cmd := cliforgeSelfupdate.NewCommand(r.owner, r.repo, r.binaryName, r.currentVersion).
+		WithAttestation(selfUpdateAttestation())
 	return cmd.Execute(dryRun, force)
 }
 

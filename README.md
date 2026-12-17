@@ -207,6 +207,22 @@ code-guru review --mentioned https://github.com/org/repo/pull/123   # as a reque
 `review` exits non-zero when it could not review the pull request, so a CI step (or a Kubernetes review Job) fails
 visibly instead of passing silently.
 
+### Self-Update
+
+```bash
+code-guru self-update            # install the latest release, after asking
+code-guru self-update --force    # install it without asking
+code-guru self-update --dry-run  # only show what would be installed
+```
+
+From `2.1.0` on, `code-guru self-update` verifies the release it installs. It checks the archive's SHA-256 against the
+release's `checksums.txt` and the digest GitHub reports, and then has `gh attestation verify` prove its build
+provenance: from the release's `attestation.jsonl` with no token, or through the API when `gh` holds one.
+`CODE_GURU_ATTESTATION` sets what happens when `gh` cannot verify the archive: `auto`, the default, warns and relies
+on the digests alone when `gh` is missing or older than `2.51.0`, `require` refuses, and `skip` never verifies. A
+release from `2.1.0` on whose `attestation.jsonl` cannot be downloaded is refused when `gh` holds no token, in `auto`
+too. An archive `gh` does not verify is never installed, and every refusal leaves the running binary untouched.
+
 ### Flags
 
 | Flag            | Description                                    |

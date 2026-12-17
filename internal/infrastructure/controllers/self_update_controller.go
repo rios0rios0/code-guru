@@ -23,7 +23,9 @@ func (c *SelfUpdateController) GetBind() entities.ControllerBind {
 	return entities.ControllerBind{
 		Use:   "self-update",
 		Short: "Update code-guru to the latest version",
-		Long:  "Download and install the latest version of code-guru from GitHub releases.",
+		Long: "Download the latest version of code-guru from GitHub releases and install it once the archive " +
+			"matches the release's checksums and gh attestation verify proves its build provenance. " +
+			"CODE_GURU_ATTESTATION (auto, require or skip) sets what happens when gh cannot verify it.",
 	}
 }
 
