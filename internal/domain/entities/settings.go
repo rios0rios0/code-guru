@@ -20,8 +20,11 @@ type Settings struct {
 	AI        AIConfig         `yaml:"ai"`
 	Rules     RulesConfig      `yaml:"rules"`
 	Trivial   TrivialConfig    `yaml:"trivial"`
-	Server    ServerConfig     `yaml:"server"`
-	GitHubApp GitHubAppConfig  `yaml:"github_app"`
+	// AutoComplete sets the pull requests of listed authors to complete on
+	// their own once their policies pass; see AutoCompleteConfig.
+	AutoComplete AutoCompleteConfig `yaml:"auto_complete"`
+	Server       ServerConfig       `yaml:"server"`
+	GitHubApp    GitHubAppConfig    `yaml:"github_app"`
 
 	// BotIdentities lists the account identities code-guru posts review
 	// comments under (a service-account login / email). It drives TWO
@@ -673,6 +676,78 @@ func (t TrivialConfig) DeleteSourceBranchEnabled() bool {
 	return *t.DeleteSourceBranch
 }
 
+// AutoCompleteConfig sets the pull requests of the listed authors to complete
+// on their own once the policies of their target branch pass: Azure DevOps'
+// auto-complete, through gitforge's optional `PullRequestAutoCompleter`. It
+// never bypasses a policy and never merges anything itself, so such a pull
+// request still needs every required approval and build; what goes is the last
+// click. It is set once per pull request, when code-guru first triages it (or
+// when a draft is published); gitforge leaves alone a pull request whose
+// history shows it was set or cancelled before, so a person who cancels it on
+// one pull request keeps it cancelled. Off unless Authors lists someone.
+//
+// Set it on the webhook server only, never on review Jobs: the server triages
+// every pull request first, and a Job must never set anything that merges.
+type AutoCompleteConfig struct {
+	// Authors lists the pull request authors whose pull requests get
+	// auto-complete, matched case-insensitively against the author code-guru
+	// sees (on Azure DevOps the uniqueName, an e-mail address). Empty turns
+	// the feature off. Honours `CODE_GURU_AUTO_COMPLETE_AUTHORS`
+	// (comma-separated).
+	Authors []string `yaml:"authors"`
+	// MergeStrategy is the gitforge merge strategy a pull request completes
+	// with (`"merge"`, `"squash"`, `"rebase"` or `"rebaseMerge"`). Empty takes
+	// the one the target branch's merge-strategy policy allows; gitforge
+	// refuses one that policy forbids, because the pull request could then
+	// never complete. Honours `CODE_GURU_AUTO_COMPLETE_MERGE_STRATEGY`.
+	MergeStrategy string `yaml:"merge_strategy"`
+	// DeleteSourceBranch, tri-state, deletes the source branch once the pull
+	// request completes. Nil resolves to true through
+	// DeleteSourceBranchEnabled. Honours
+	// `CODE_GURU_AUTO_COMPLETE_DELETE_SOURCE_BRANCH`.
+	DeleteSourceBranch *bool `yaml:"delete_source_branch"`
+}
+
+// DeleteSourceBranchEnabled resolves the tri-state DeleteSourceBranch: unset
+// means the source branch is deleted once the pull request completes.
+func (a AutoCompleteConfig) DeleteSourceBranchEnabled() bool {
+	if a.DeleteSourceBranch == nil {
+		return true
+	}
+	return *a.DeleteSourceBranch
+}
+
+const (
+	autoCompleteAuthorsEnv            = "CODE_GURU_AUTO_COMPLETE_AUTHORS"
+	autoCompleteMergeStrategyEnv      = "CODE_GURU_AUTO_COMPLETE_MERGE_STRATEGY"
+	autoCompleteDeleteSourceBranchEnv = "CODE_GURU_AUTO_COMPLETE_DELETE_SOURCE_BRANCH"
+)
+
+// autoCompleteConfigFromEnv reads the auto-complete settings from the
+// environment.
+func autoCompleteConfigFromEnv() AutoCompleteConfig {
+	return AutoCompleteConfig{
+		Authors:            splitCSV(os.Getenv(autoCompleteAuthorsEnv)),
+		MergeStrategy:      strings.TrimSpace(os.Getenv(autoCompleteMergeStrategyEnv)),
+		DeleteSourceBranch: parseOptionalBoolEnv(autoCompleteDeleteSourceBranchEnv),
+	}
+}
+
+// applyAutoCompleteEnvOverrides lets each variable that is set override the
+// YAML baseline, the same way the trivial settings are overridden.
+func applyAutoCompleteEnvOverrides(config *AutoCompleteConfig) {
+	fromEnv := autoCompleteConfigFromEnv()
+	if len(fromEnv.Authors) > 0 {
+		config.Authors = fromEnv.Authors
+	}
+	if fromEnv.MergeStrategy != "" {
+		config.MergeStrategy = fromEnv.MergeStrategy
+	}
+	if fromEnv.DeleteSourceBranch != nil {
+		config.DeleteSourceBranch = fromEnv.DeleteSourceBranch
+	}
+}
+
 // ServerConfig holds settings for the webhook server.
 type ServerConfig struct {
 	Port                 int           `yaml:"port"`
@@ -837,6 +912,7 @@ func NewSettings(path string) (*Settings, error) {
 	if v := parseOptionalBoolEnv("CODE_GURU_TRIVIAL_DELETE_SOURCE_BRANCH"); v != nil {
 		settings.Trivial.DeleteSourceBranch = v
 	}
+	applyAutoCompleteEnvOverrides(&settings.AutoComplete)
 	if ids := splitCSV(os.Getenv("CODE_GURU_BOT_IDENTITIES")); len(ids) > 0 {
 		settings.BotIdentities = ids
 	}
@@ -977,7 +1053,8 @@ func NewSettingsFromEnv() (*Settings, error) {
 			AutoMergeAllowedAuthors: splitCSV(os.Getenv("CODE_GURU_TRIVIAL_AUTO_MERGE_AUTHORS")),
 			DeleteSourceBranch:      parseOptionalBoolEnv("CODE_GURU_TRIVIAL_DELETE_SOURCE_BRANCH"),
 		},
-		Server: serverConfigFromEnv(),
+		AutoComplete: autoCompleteConfigFromEnv(),
+		Server:       serverConfigFromEnv(),
 		GitHubApp: GitHubAppConfig{
 			AppID:      appID,
 			PrivateKey: os.Getenv("CODE_GURU_GITHUB_PRIVATE_KEY"),

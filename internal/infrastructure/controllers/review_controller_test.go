@@ -541,8 +541,11 @@ func TestReviewControllerReviewOptions(t *testing.T) {
 
 		// given
 		settings := &entities.Settings{
-			AI:            entities.AIConfig{ReviewDrafts: true},
-			Trivial:       entities.TrivialConfig{AutoMerge: true, MergeStrategy: "squash"},
+			AI:      entities.AIConfig{ReviewDrafts: true},
+			Trivial: entities.TrivialConfig{AutoMerge: true, MergeStrategy: "squash"},
+			AutoComplete: entities.AutoCompleteConfig{
+				Authors: []string{"author@example.com"}, MergeStrategy: "rebaseMerge",
+			},
 			BotIdentities: []string{"svc-codeguru@example.com"},
 		}
 
@@ -557,6 +560,9 @@ func TestReviewControllerReviewOptions(t *testing.T) {
 		assert.True(t, opts.TrivialAutoMerge)
 		assert.Equal(t, "squash", opts.TrivialMergeStrategy)
 		assert.Equal(t, []string{"svc-codeguru@example.com"}, opts.BotIdentities)
+		assert.Equal(t, []string{"author@example.com"}, opts.AutoCompleteAuthors)
+		assert.Equal(t, "rebaseMerge", opts.AutoCompleteMergeStrategy)
+		assert.True(t, opts.AutoCompleteDeleteSourceBranch, "unset delete_source_branch deletes the branch")
 		assert.False(t, opts.RunnerCredential, "only a token from the fallback marks the review")
 		assert.Nil(t, opts.RefreshProvider)
 	})

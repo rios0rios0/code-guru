@@ -414,6 +414,29 @@ CODE_GURU_TRIVIAL_AUTO_MERGE_AUTHORS=autobump@example.com,autoupdate@example.com
 
 `delete_source_branch` is **on by default**: when a trivial PR auto-merges, its source branch is deleted once the merge completes — Azure DevOps removes it as part of completing the PR, GitHub deletes the head ref afterwards. It only has an effect when `auto_merge` actually fires (no merge, no branch to delete), and the deletion is best-effort — a failure is logged and never fails the merge, so the PR still shows as merged. Set it to `false` (or `CODE_GURU_TRIVIAL_DELETE_SOURCE_BRANCH=false`) to keep merged branches in place.
 
+## Auto-Complete (Azure DevOps)
+
+Code Guru can set the pull requests of chosen authors to **auto-complete**: Azure DevOps then completes each one on its own as soon as its branch policies pass. Unlike trivial auto-merge, nothing is bypassed and nothing is merged early. The pull request still needs every required reviewer, the minimum approval count, its build validation and its resolved comments; auto-complete only removes the last click. It covers any pull request, not only trivial ones, and is off until `auto_complete.authors` lists someone:
+
+```yaml
+auto_complete:
+  authors:                      # PR authors (the Azure DevOps uniqueName, an e-mail), matched case-insensitively
+    - 'automation@example.com'
+    - 'alice@example.com'
+  merge_strategy: ''            # empty = the strategy the target branch's merge-strategy policy allows
+  delete_source_branch: true    # default on
+```
+
+Or `CODE_GURU_AUTO_COMPLETE_AUTHORS`, `CODE_GURU_AUTO_COMPLETE_MERGE_STRATEGY` and `CODE_GURU_AUTO_COMPLETE_DELETE_SOURCE_BRANCH`.
+
+- **When.** Auto-complete is set once, the first time Code Guru triages the pull request: when it opens, or when a draft is published. A person who cancels it on one pull request keeps it cancelled. gitforge never sets it on a pull request whose history shows it was set or cancelled before (Azure DevOps records each in an `AutoCompleteUpdate` thread), and Code Guru stops trying once the pull request is reviewed and on `@code-guru` re-reviews.
+- **Who sets it.** It is set as the identity Code Guru's token authenticates as, because Azure DevOps accepts no other. That identity is shown as "set by" and completes the pull request.
+- **What it waits for.** It always waits for the required policies, and never for the optional ones (an optional reviewer who never votes would otherwise hold the pull request forever).
+- **Merge strategy.** An empty `merge_strategy` takes the strategy the target branch's merge-strategy policy allows. A strategy that policy forbids is refused, since the pull request could never complete with it.
+- **Approvals.** Code Guru's own approval counts toward a branch's minimum approver count when it votes on someone else's pull request, but not on a pull request its own account opened (when the policy does not count the creator's vote). So set it knowing which approvals your policies require.
+- **Platforms.** Azure DevOps only. It needs a gitforge release with `PullRequestAutoCompleter`; with an older one, or on GitHub, Code Guru logs a warning and reviews as usual.
+- **Where to set it.** Configure it on the webhook server only. The server triages every pull request first, so review Jobs never need it.
+
 ## Server / Webhook Mode
 
 Code Guru can run as a long-lived HTTP server that receives webhook events from
@@ -629,6 +652,9 @@ For CI/CD environments without a config file, all settings can be provided via `
 | `CODE_GURU_TRIVIAL_MERGE_STRATEGY`    | gitforge merge strategy (`merge` / `squash` / `rebase`); empty = default |                      |
 | `CODE_GURU_TRIVIAL_AUTO_MERGE_AUTHORS` | Comma-separated PR-author identities allowed to auto-merge; empty = any author (not recommended with bypass) |                      |
 | `CODE_GURU_TRIVIAL_DELETE_SOURCE_BRANCH` | Deletes the source branch after a trivial auto-merge; set `false` to keep it | `true`               |
+| `CODE_GURU_AUTO_COMPLETE_AUTHORS`     | Comma-separated PR authors whose pull requests are set to auto-complete on Azure DevOps; empty = off (see [Auto-Complete](#auto-complete-azure-devops)) |                      |
+| `CODE_GURU_AUTO_COMPLETE_MERGE_STRATEGY` | Merge strategy auto-complete completes with; empty = the one the target branch's policy allows |                      |
+| `CODE_GURU_AUTO_COMPLETE_DELETE_SOURCE_BRANCH` | Deletes the source branch once an auto-completed pull request completes; set `false` to keep it | `true`               |
 | `CODE_GURU_AI_SUBMIT_NATIVE_REVIEW`   | Records a native review (Approved / Changes Requested) on the platform's reviewer panel; set to `false` to opt out | `true`               |
 | `CODE_GURU_AI_REVIEW_DRAFTS`          | When `true`, the bot reviews draft PRs as well — by default drafts are skipped | `false`              |
 | `CODE_GURU_AI_MAX_ATTEMPTS`           | Times the AI backend is re-sampled per review when it returns a non-JSON or transient-error response before the review is marked failed (`1` disables retries) | `3`                  |
