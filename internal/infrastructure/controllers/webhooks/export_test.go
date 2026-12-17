@@ -5,6 +5,8 @@ import (
 	"context"
 	"net/http"
 	"time"
+
+	"github.com/rios0rios0/codeguru/internal/domain/commands"
 )
 
 // Re-exports of the unexported parsing/normalisation helpers in the ADO
@@ -195,4 +197,10 @@ func NewAPIStatusErrorForTest(verb string, code int, reason string) error {
 // Lease client.
 func ProbeReviewJobLocksForTest(client LeaseClient, holder string) error {
 	return newLeaseReviewJobLocks(client, holder).probe(context.Background())
+}
+
+// ReviewOptionsForTest exposes the options the dispatcher hands every review,
+// so the mapping from the settings can be pinned without running a review.
+func (d *Dispatcher) ReviewOptionsForTest(ciPassed, userMentioned bool) commands.ReviewOptions {
+	return d.reviewOptions(ciPassed, userMentioned)
 }

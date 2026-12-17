@@ -143,6 +143,25 @@ type ReviewOptions struct {
 	// failure is logged there and never fails the merge.
 	TrivialDeleteSourceBranch bool
 
+	// AutoCompleteAuthors lists the pull request authors whose pull requests
+	// are set to complete on their own once their policies pass, when
+	// code-guru first triages them (see maybeEnableAutoComplete). Unlike
+	// TrivialAutoMergeAuthors, an empty list turns the feature OFF: the
+	// default sets auto-complete on nothing. Wired from
+	// `Settings.AutoComplete.Authors`.
+	AutoCompleteAuthors []string
+
+	// AutoCompleteMergeStrategy is the gitforge merge strategy an
+	// auto-completed pull request completes with; empty takes the one the
+	// target branch's merge-strategy policy allows. Wired from
+	// `Settings.AutoComplete.MergeStrategy`.
+	AutoCompleteMergeStrategy string
+
+	// AutoCompleteDeleteSourceBranch deletes the source branch once an
+	// auto-completed pull request completes. Wired from
+	// `Settings.AutoComplete.DeleteSourceBranchEnabled()` (default true).
+	AutoCompleteDeleteSourceBranch bool
+
 	// BotIdentities lists the account identities code-guru posts under
 	// (e.g. a service-account login / email on a self-hosted Azure
 	// DevOps deployment). Used on the re-review path so the conversation
@@ -369,6 +388,12 @@ func (c *ReviewCommand) triage(
 	if skip := c.shouldSkip(ctx, provider, repo, pr, opts); skip != nil {
 		return nil, nil, skip, nil
 	}
+
+	// Past the draft and review-once gates, so it runs before trivial
+	// detection can settle a release or a dependency update, and only until
+	// the pull request has been reviewed: a person who cancels auto-complete
+	// afterwards keeps it cancelled.
+	maybeEnableAutoComplete(ctx, provider, repo, pr, opts)
 
 	// fetch changed files
 	files, err := provider.GetPullRequestFiles(ctx, repo, pr.ID)
