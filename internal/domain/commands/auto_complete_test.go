@@ -13,7 +13,7 @@ import (
 	doubles "github.com/rios0rios0/codeguru/test/domain/doubles/repositories"
 )
 
-const autoCompleteAuthor = "felipe.rios@example.com"
+const autoCompleteAuthor = "author@example.com"
 
 // recordedAutoComplete captures one EnableAutoComplete call.
 type recordedAutoComplete struct {
@@ -144,7 +144,7 @@ func TestTriageAutoComplete(t *testing.T) {
 
 		// when
 		_, _, err := newTriageCommand().Triage(
-			context.Background(), provider, repo, authoredPR("Felipe.Rios@Example.com"), autoCompleteOptions(),
+			context.Background(), provider, repo, authoredPR("Author@Example.com"), autoCompleteOptions(),
 		)
 
 		// then
@@ -288,6 +288,24 @@ func TestTriageAutoComplete(t *testing.T) {
 		require.NoError(t, err)
 		require.Len(t, provider.autoCompletes, 1)
 		assert.False(t, provider.autoCompletes[0].deleteSourceBranch)
+	})
+
+	t.Run("should leave it alone when the provider reports it set, or set or cancelled before", func(t *testing.T) {
+		t.Parallel()
+
+		// given
+		provider := newAutoCompletingProvider()
+		provider.alreadySet = true
+
+		// when
+		_, needsReview, err := newTriageCommand().Triage(
+			context.Background(), provider, repo, authoredPR(autoCompleteAuthor), autoCompleteOptions(),
+		)
+
+		// then
+		require.NoError(t, err)
+		assert.True(t, needsReview)
+		assert.Len(t, provider.autoCompletes, 1, "the decision to leave it alone is the provider's")
 	})
 
 	t.Run("should carry on with the review when the provider cannot set auto-complete", func(t *testing.T) {

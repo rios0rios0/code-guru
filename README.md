@@ -429,13 +429,13 @@ auto_complete:
 
 Or `CODE_GURU_AUTO_COMPLETE_AUTHORS`, `CODE_GURU_AUTO_COMPLETE_MERGE_STRATEGY` and `CODE_GURU_AUTO_COMPLETE_DELETE_SOURCE_BRANCH`.
 
-- **When.** Auto-complete is set once, the first time Code Guru triages the pull request: when it opens, or when a draft is published. A person who cancels it on one pull request keeps it cancelled, because later pushes and `@code-guru` re-reviews never set it again.
+- **When.** Auto-complete is set once, the first time Code Guru triages the pull request: when it opens, or when a draft is published. A person who cancels it on one pull request keeps it cancelled. gitforge never sets it on a pull request whose history shows it was set or cancelled before (Azure DevOps records each in an `AutoCompleteUpdate` thread), and Code Guru stops trying once the pull request is reviewed and on `@code-guru` re-reviews.
 - **Who sets it.** It is set as the identity Code Guru's token authenticates as, because Azure DevOps accepts no other. That identity is shown as "set by" and completes the pull request.
 - **What it waits for.** It always waits for the required policies, and never for the optional ones (an optional reviewer who never votes would otherwise hold the pull request forever).
 - **Merge strategy.** An empty `merge_strategy` takes the strategy the target branch's merge-strategy policy allows. A strategy that policy forbids is refused, since the pull request could never complete with it.
 - **Approvals.** Code Guru's own approval counts toward a branch's minimum approver count when it votes on someone else's pull request, but not on a pull request its own account opened (when the policy does not count the creator's vote). So set it knowing which approvals your policies require.
 - **Platforms.** Azure DevOps only. It needs a gitforge release with `PullRequestAutoCompleter`; with an older one, or on GitHub, Code Guru logs a warning and reviews as usual.
-- **Where to set it.** Configure it on the webhook server only, never on review Jobs, which triage again and could set it a second time on a pull request whose auto-complete someone had just turned off.
+- **Where to set it.** Configure it on the webhook server only. The server triages every pull request first, so review Jobs never need it.
 
 ## Server / Webhook Mode
 

@@ -62,7 +62,7 @@ func TestNewSettingsFromEnvAutoComplete(t *testing.T) {
 		// given
 		t.Setenv("CODE_GURU_BACKEND", "openai")
 		t.Setenv("CODE_GURU_OPENAI_API_KEY", "test-key-123")
-		t.Setenv("CODE_GURU_AUTO_COMPLETE_AUTHORS", " felipe.rios@example.com, automation@example.com ")
+		t.Setenv("CODE_GURU_AUTO_COMPLETE_AUTHORS", " author@example.com, automation@example.com ")
 		t.Setenv("CODE_GURU_AUTO_COMPLETE_MERGE_STRATEGY", "rebaseMerge")
 		t.Setenv("CODE_GURU_AUTO_COMPLETE_DELETE_SOURCE_BRANCH", "false")
 
@@ -71,7 +71,7 @@ func TestNewSettingsFromEnvAutoComplete(t *testing.T) {
 
 		// then
 		require.NoError(t, err)
-		assert.Equal(t, []string{"felipe.rios@example.com", "automation@example.com"}, settings.AutoComplete.Authors)
+		assert.Equal(t, []string{"author@example.com", "automation@example.com"}, settings.AutoComplete.Authors)
 		assert.Equal(t, "rebaseMerge", settings.AutoComplete.MergeStrategy)
 		assert.False(t, settings.AutoComplete.DeleteSourceBranchEnabled())
 	})
@@ -87,7 +87,7 @@ func TestNewSettingsAutoComplete(t *testing.T) {
   openai:
     api_key: yaml-key
 auto_complete:
-  authors: ['felipe.rios@example.com']
+  authors: ['author@example.com']
   merge_strategy: 'rebaseMerge'
   delete_source_branch: false
 `
@@ -104,7 +104,7 @@ auto_complete:
 
 		// then
 		require.NoError(t, err)
-		assert.Equal(t, []string{"felipe.rios@example.com"}, settings.AutoComplete.Authors)
+		assert.Equal(t, []string{"author@example.com"}, settings.AutoComplete.Authors)
 		assert.Equal(t, "rebaseMerge", settings.AutoComplete.MergeStrategy)
 		assert.False(t, settings.AutoComplete.DeleteSourceBranchEnabled())
 	})

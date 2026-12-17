@@ -32,6 +32,9 @@ type pullRequestAutoCompleter interface {
 // maybeEnableAutoComplete sets the pull request to complete on its own once its
 // required policies pass, when its author is in ReviewOptions.AutoCompleteAuthors.
 //
+// gitforge never overrides a person: it changes nothing on a pull request whose
+// history shows auto-complete was set or cancelled before, so a cancel sticks.
+//
 // It only removes the last click: the pull request still needs every approval
 // and build its branch policies require, because auto-complete never bypasses
 // them, and no bypass option is ever passed here, whatever the trivial
@@ -87,6 +90,6 @@ func maybeEnableAutoComplete(
 			pr.ID, pr.Author, opts.AutoCompleteMergeStrategy, opts.AutoCompleteDeleteSourceBranch,
 		)
 	default:
-		logger.Debugf("PR #%d: auto-complete is already set; left as it is", pr.ID)
+		logger.Debugf("PR #%d: auto-complete is set, or was set or cancelled before; left as it is", pr.ID)
 	}
 }

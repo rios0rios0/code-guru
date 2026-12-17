@@ -682,13 +682,12 @@ func (t TrivialConfig) DeleteSourceBranchEnabled() bool {
 // never bypasses a policy and never merges anything itself, so such a pull
 // request still needs every required approval and build; what goes is the last
 // click. It is set once per pull request, when code-guru first triages it (or
-// when a draft is published), so a person who cancels it on one pull request
-// keeps it cancelled. Off unless Authors lists someone.
+// when a draft is published); gitforge leaves alone a pull request whose
+// history shows it was set or cancelled before, so a person who cancels it on
+// one pull request keeps it cancelled. Off unless Authors lists someone.
 //
 // Set it on the webhook server only, never on review Jobs: the server triages
-// every pull request first, and a Job, which triages again, would set it a
-// second time on a pull request whose auto-complete a person had just turned
-// off.
+// every pull request first, and a Job must never set anything that merges.
 type AutoCompleteConfig struct {
 	// Authors lists the pull request authors whose pull requests get
 	// auto-complete, matched case-insensitively against the author code-guru
