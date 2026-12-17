@@ -134,6 +134,9 @@ Available subcommands:
 | `self-update`  | Update the CLI binary to the latest version              |
 | `version`      | Print the current CLI version                            |
 
+`self-update` installs a release only once its checksums match and `gh attestation verify` proves its build
+provenance; `CODE_GURU_ATTESTATION` (`auto`, `require` or `skip`) sets what happens when `gh` cannot verify it.
+
 The `auth` controller and its filesystem token store exist in the tree but are **not** DI-registered (login is a TODO), so `auth` is not an available subcommand.
 
 Persistent flags (accepted by every command; each controller reads only the ones it uses):
