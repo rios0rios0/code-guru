@@ -22,14 +22,29 @@ jobs:
     runs-on: 'ubuntu-latest'
     steps:
       - name: 'Download code-guru'
+        env:
+          VERSION: '2.1.0' # pin to a specific version, 2.1.0 or later
         run: |
-          VERSION="0.1.0" # pin to a specific version
+          set -eu
+          # Installs the release's archive only once its SHA-256 matches the release's checksums.txt
+          # and `gh attestation verify` proves, from the release's attestation.jsonl (published from
+          # 2.1.0 on), that the Go binary workflow of rios0rios0/pipelines built it from
+          # rios0rios0/code-guru on a GitHub-hosted runner. Neither check needs a token, and the
+          # hosted runners ship the GitHub CLI (2.51.0 or later is needed).
+          cd "${RUNNER_TEMP}"
+          archive="code-guru-${VERSION}-linux-amd64.tar.gz"
+          base="https://github.com/rios0rios0/code-guru/releases/download/${VERSION}"
           # GitHub serves release assets through an HTTPS redirect, so `-L` is required;
-          # `--proto`/`--proto-redir` keep every hop on HTTPS (Sonar S6506).
-          curl -sSL --proto "=https" --proto-redir "=https" \
-            "https://github.com/rios0rios0/code-guru/releases/download/${VERSION}/code-guru_linux_amd64" -o code-guru
-          chmod +x code-guru
-          sudo mv code-guru /usr/local/bin/
+          # `--proto`/`--proto-redir` keep every hop on HTTPS (Sonar S6506), and `-f` fails on an
+          # HTTP error instead of saving the error page.
+          for file in "${archive}" 'checksums.txt' 'attestation.jsonl'; do
+            curl -fsSL --proto '=https' --proto-redir '=https' "${base}/${file}" -o "${file}"
+          done
+          awk -v file="${archive}" '$2 == file' 'checksums.txt' | sha256sum --check --strict
+          gh attestation verify "${archive}" --bundle 'attestation.jsonl' --repo 'rios0rios0/code-guru' \
+            --signer-workflow 'rios0rios0/pipelines/.github/workflows/go-binary.yaml' --deny-self-hosted-runners
+          tar -xzf "${archive}" 'code-guru'
+          sudo install -m 0755 'code-guru' '/usr/local/bin/code-guru'
 
       - name: 'Checkout rules'
         uses: 'actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10' # v6
