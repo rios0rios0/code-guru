@@ -2,14 +2,14 @@
 # Add this as a separate pipeline in your Azure DevOps project.
 #
 # This is the pipeline-based approach (alternative to the webhook server).
-# It triggers on PR events and reviews the PR after CI completes.
+#
+# Azure Repos Git ignores a pipeline's own `pr:` trigger: a pull request starts a pipeline only
+# through a build validation policy. To review each pull request into main, open main's branch
+# policies (Project settings > Repository > Policies > Branch Policies > main), select + next to
+# Build Validation, choose this pipeline, set Trigger to Automatic, and set Policy requirement to
+# Optional unless a failed review should block the merge. It then runs alongside your CI.
 
 trigger: 'none'
-
-pr:
-  branches:
-    include:
-      - 'main'
 
 pool:
   vmImage: 'ubuntu-latest'
