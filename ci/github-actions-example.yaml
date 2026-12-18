@@ -10,7 +10,9 @@ on:
   workflow_run:
     workflows: ['CI'] # replace with your CI workflow name
     types: ['completed']
-    branches: ['main']
+    # No `branches` filter: it matches the branch the CI run ran on, which GitHub records as the
+    # pull request's own branch, not the one it targets. Choose the target branches to review in
+    # your CI workflow's `on.pull_request.branches` instead.
 
 permissions:
   pull-requests: 'write'
@@ -18,7 +20,9 @@ permissions:
 
 jobs:
   review:
-    if: github.event.workflow_run.event == 'pull_request'
+    # `workflow_run.pull_requests` lists the open pull request of the CI run's branch. It is empty
+    # for a pull request from a fork and for one closed before the run finished: neither is reviewed.
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.pull_requests[0] != null
     runs-on: 'ubuntu-latest'
     steps:
       - name: 'Download code-guru'
@@ -59,6 +63,6 @@ jobs:
           CODE_GURU_RULES_PATH: 'rules/.ai/claude/rules'
           CODE_GURU_PROVIDER_TOKEN: '${{ secrets.GITHUB_TOKEN }}'
           CODE_GURU_TRIVIAL_ADAPTERS: 'bump-go,docs-only'
+          PR_NUMBER: '${{ github.event.workflow_run.pull_requests[0].number }}'
         run: |
-          PR_URL="${{ github.event.workflow_run.head_repository.html_url }}/pull/${{ github.event.workflow_run.pull_requests[0].number }}"
-          code-guru review "$PR_URL"
+          code-guru review "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/pull/${PR_NUMBER}"
