@@ -137,6 +137,8 @@ Available subcommands:
 
 `self-update` installs a release only once its checksums match and `gh attestation verify` proves its build
 provenance; `CODE_GURU_ATTESTATION` (`auto`, `require` or `skip`) sets what happens when `gh` cannot verify it.
+`install.sh` verifies the archive it installs the same way, and `self_update_attestation_test.go` holds its
+`SIGNER_WORKFLOW` and `BUNDLED_SINCE` to the policy in `self_update_attestation.go`: change them together.
 
 The `auth` controller and its filesystem token store exist in the tree but are **not** DI-registered (login is a TODO), so `auth` is not an available subcommand.
 
