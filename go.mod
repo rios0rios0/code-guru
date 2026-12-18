@@ -5,7 +5,7 @@ go 1.27.5
 require (
 	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/rios0rios0/cliforge v0.6.0
-	github.com/rios0rios0/gitforge/v4 v4.9.4
+	github.com/rios0rios0/gitforge/v4 v4.10.0
 	github.com/rios0rios0/langforge v1.1.16
 	github.com/rios0rios0/testkit v0.3.11
 	github.com/sashabaranov/go-openai v1.44.0
