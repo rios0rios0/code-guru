@@ -1,0 +1,3 @@
+kind: 'Changed'
+body: 'changed the Docker base image `debian` from `13-slim@sha256:8aa5a7bf5a19` to `13-slim@sha256:353279db7fe2`'
+time: '2026-12-19T09:04:48.826178345Z'
