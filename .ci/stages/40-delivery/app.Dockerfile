@@ -26,7 +26,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build \
 # resolution is reproducible and unaffected by mutable-tag drift. Bump the
 # digest deliberately when refreshing the base; the `:13-slim` tag itself
 # is left in the reference for human readability.
-FROM debian:13-slim@sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747
+FROM debian:13-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
 
 # Use bash for RUN steps with `pipefail` enabled at the shell level so any
 # pipe (e.g. `claude --version | tee /etc/claude-version` below) propagates
