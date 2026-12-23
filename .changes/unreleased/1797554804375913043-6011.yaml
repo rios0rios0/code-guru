@@ -1,3 +1,0 @@
-kind: 'Fixed'
-body: 'fixed the triggers of the CI examples: the GitHub Actions one no longer filters `workflow_run` on `branches: [''main'']`, which matches the branch the CI run ran on (a pull request''s own, not its target), and reviews the pull request the run lists, skipping runs that list none, such as those of pull requests from forks; the Azure Pipelines one drops its `pr:` trigger, which Azure Repos Git ignores, and explains how to run it as a build validation policy on main'
-time: '2026-12-18T00:46:44.375766698Z'

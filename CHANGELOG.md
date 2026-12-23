@@ -22,6 +22,24 @@ Exceptions are acceptable depending on the circumstances (critical bug fixes tha
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-23
+
+### Added
+
+- added `.github/CODEOWNERS` naming `@rios0rios0` the code owner of every path, so the code-owner review the default branch requires needs the owner's approval
+- added `install.sh`, which installs the latest release, or the one `--version` names, for the operating system and architecture it runs on into `~/.local/bin`: it finds the release on github.com with no token, installs the archive only when its SHA-256 matches the release's `checksums.txt`, and, when the GitHub CLI (`2.51.0` or later) is installed, only once `gh attestation verify` proves from the release's `attestation.jsonl` that the shared Go binary workflow of `rios0rios0/pipelines` built it from this repository on a GitHub-hosted runner; `--attestation` (or `CODE_GURU_ATTESTATION`, which `code-guru self-update` reads too) sets what happens when `gh` cannot verify it: `auto`, the default, warns and relies on the checksum alone, `require` refuses, and `skip` never verifies
+- added Azure DevOps auto-complete for the pull requests of chosen authors (`auto_complete.authors`, `CODE_GURU_AUTO_COMPLETE_AUTHORS`; off when empty): the first time code-guru triages such a pull request, when it opens or when a draft is published, it sets it to complete on its own once its branch policies pass, with the merge strategy the target branch's policy allows (`auto_complete.merge_strategy`) and the source branch deleted afterwards (`auto_complete.delete_source_branch`, default on); it never bypasses a policy, never runs on a mention re-review, a runner-credential review or a dry run, and is set only once, so a person who cancels it keeps it cancelled; it needs a gitforge release with `PullRequestAutoCompleter` and logs a warning without one
+
+### Changed
+
+- changed the Docker base image `debian` from `13-slim@sha256:8aa5a7bf5a19` to `13-slim@sha256:faa19aad47c2`
+- changed the Go module `github.com/rios0rios0/gitforge/v4` from `v4.9.4` to `v4.10.0`, which brings the Azure DevOps `PullRequestAutoCompleter` that Code Guru's auto-complete needs, so the feature now sets auto-complete instead of logging that the provider lacks it
+
+### Fixed
+
+- fixed the CI examples (`ci/github-actions-example.yaml` and `ci/azure-pipelines-example.yaml`), which downloaded a `code-guru_linux_amd64` that no release has ever published and, with no `curl -f`, installed GitHub's "Not Found" page as the binary: they now pin `2.1.0`, download its archive with the release's `checksums.txt` and `attestation.jsonl`, and install it only once its SHA-256 matches and `gh attestation verify` proves that the Go binary workflow of `rios0rios0/pipelines` built it from this repository on a GitHub-hosted runner
+- fixed the triggers of the CI examples: the GitHub Actions one no longer filters `workflow_run` on `branches: ['main']`, which matches the branch the CI run ran on (a pull request's own, not its target), and reviews the pull request the run lists, skipping runs that list none, such as those of pull requests from forks; the Azure Pipelines one drops its `pr:` trigger, which Azure Repos Git ignores, and explains how to run it as a build validation policy on main
+
 ## [2.1.0] - 2026-12-17
 
 ### Added

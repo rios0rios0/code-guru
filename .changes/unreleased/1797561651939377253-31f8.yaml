@@ -1,3 +1,0 @@
-kind: 'Changed'
-body: 'changed the Go module `github.com/rios0rios0/gitforge/v4` from `v4.9.4` to `v4.10.0`, which brings the Azure DevOps `PullRequestAutoCompleter` that Code Guru''s auto-complete needs, so the feature now sets auto-complete instead of logging that the provider lacks it'
-time: '2026-12-18T02:40:51.939312751Z'
