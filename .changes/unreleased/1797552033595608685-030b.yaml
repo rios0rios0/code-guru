@@ -1,3 +1,0 @@
-kind: 'Fixed'
-body: 'fixed the CI examples (`ci/github-actions-example.yaml` and `ci/azure-pipelines-example.yaml`), which downloaded a `code-guru_linux_amd64` that no release has ever published and, with no `curl -f`, installed GitHub''s "Not Found" page as the binary: they now pin `2.1.0`, download its archive with the release''s `checksums.txt` and `attestation.jsonl`, and install it only once its SHA-256 matches and `gh attestation verify` proves that the Go binary workflow of `rios0rios0/pipelines` built it from this repository on a GitHub-hosted runner'
-time: '2026-12-18T00:00:33.595465725Z'
