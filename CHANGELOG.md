@@ -22,6 +22,13 @@ Exceptions are acceptable depending on the circumstances (critical bug fixes tha
 
 ## [Unreleased]
 
+## [2.2.1] - 2026-12-30
+
+### Changed
+
+- changed the Go module `dario.cat/mergo` from `v1.0.2` to `v1.1.0`
+- changed the Go modules `github.com/rios0rios0/cliforge` from `v0.6.0` to `v0.7.0`, `github.com/rios0rios0/gitforge/v4` from `v4.10.0` to `v4.11.0`, `github.com/rios0rios0/langforge` from `v1.1.16` to `v1.2.0` and `github.com/rios0rios0/testkit` from `v0.3.11` to `v0.4.0`
+
 ## [2.2.0] - 2026-12-23
 
 ### Added
