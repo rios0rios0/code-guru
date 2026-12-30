@@ -56,7 +56,7 @@ Controllers are automatically registered as subcommands via the DI container.
 ## Testing
 
 - **Build tags**: unit tests carry NO build tag — a constraint would hide them from `go test ./...`, IDE runs, and the linter. Run tests with `go test ./...`. Only an integration suite needing real infrastructure would be gated, with `//go:build integration`.
-- **Package naming**: Test files use the `_test` suffix on the package name (e.g., `package support_test`).
+- **Package naming**: Test files use the `_test` suffix on the package name (e.g., `package support_test`). Internal tests (`registry_internal_test.go` in `package prmetadata`) are the exception for pinning unexported construction details; `export_test.go` files re-export unexported helpers to the external test packages.
 - **Framework**: Use `github.com/stretchr/testify/assert` and `github.com/stretchr/testify/require` for assertions.
 - **Structure**: Follow Given-When-Then with `// given`, `// when`, `// then` comments. Use table-driven tests with `t.Run()` subtests. Call `t.Parallel()` at the top of test functions.
 - **Environments**: Never pass a whole environment (one a stub recorded, `os.Environ()`, or a list the code builds for a process) to an assertion: a failing assertion prints all of its argument, credentials included. Check one variable at a time, and compare a credential's value without printing it.

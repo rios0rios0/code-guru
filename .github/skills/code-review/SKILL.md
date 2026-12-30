@@ -110,9 +110,7 @@ go test ./...
 
 ### Local quality gates
 
-`make lint`, `make test`, and the SAST targets (`make sast`, or the per-tool targets such as
-`make semgrep` / `make gitleaks` where this repository's Makefile defines those instead) are
-the gate. They import the shared targets from
+`make lint`, `make test`, and `make sast` are the gate. They import the shared targets from
 [rios0rios0/pipelines](https://github.com/rios0rios0/pipelines), which load the correct
 configuration before invoking each tool — so **never invoke the tool binaries directly**
 (`golangci-lint`, `pytest`, `eslint`, `semgrep`, `hadolint`, `shellcheck`, `gitleaks`). A change
@@ -184,7 +182,7 @@ and YAML blocks inside Markdown.
 
 See [Tests](https://github.com/rios0rios0/guide/wiki/Tests).
 
-- External `_test` packages, table-driven with `t.Run()` subtests, `t.Parallel()` at the top of the test function.
+- External `_test` packages, table-driven with `t.Run()` subtests, `t.Parallel()` at the top of the test function. An internal test that pins an unexported construction detail (`registry_internal_test.go` in `package prmetadata`) and the `export_test.go` bridges are the accepted exceptions (see `AGENTS.md`).
 - Stubs store the last request and return canned responses — they do not assert on call order.
 - A change to a prompt, a parser, or the retry policy needs a test with a representative malformed response.
 
