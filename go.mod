@@ -4,9 +4,9 @@ go 1.27.5
 
 require (
 	github.com/golang-jwt/jwt/v5 v5.4.0
-	github.com/rios0rios0/cliforge v0.7.0
-	github.com/rios0rios0/gitforge/v4 v4.11.0
-	github.com/rios0rios0/langforge v1.2.0
+	github.com/rios0rios0/cliforge v0.7.1
+	github.com/rios0rios0/gitforge/v4 v4.11.1
+	github.com/rios0rios0/langforge v1.2.1
 	github.com/rios0rios0/testkit v0.4.0
 	github.com/sashabaranov/go-openai v1.44.0
 	github.com/sirupsen/logrus v1.10.2
@@ -28,7 +28,7 @@ require (
 	github.com/go-git/go-billy/v5 v5.9.2 // indirect
 	github.com/go-git/go-git/v5 v5.19.5 // indirect
 	github.com/golang/groupcache v0.0.0-20241129210726-2c02b8208cf8 // indirect
-	github.com/google/go-github/v93 v93.0.0 // indirect
+	github.com/google/go-github/v94 v94.0.0 // indirect
 	github.com/google/go-querystring v1.2.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/jbenet/go-context v0.0.0-20150711004518-d14ea06fba99 // indirect
@@ -42,6 +42,7 @@ require (
 	golang.org/x/crypto v0.62.0 // indirect
 	golang.org/x/mod v0.44.0 // indirect
 	golang.org/x/net v0.65.0 // indirect
+	golang.org/x/oauth2 v0.38.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
 	gopkg.in/warnings.v0 v0.1.2 // indirect
 )
